@@ -1,0 +1,34 @@
+name: Hub Deterministic Gates
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate devices.toml
+        run: python3 -B scripts/validate_devices_toml.py matrix/devices.toml
+
+      - name: Check AGENTS.md line budget and redlines
+        run: python3 -B scripts/check_agents_budget.py AGENTS.md --max-lines 120
+
+      - name: Check zero proprietary blobs and secrets
+        run: python3 -B scripts/check_no_blobs.py .
+
+      - name: Verify DCO Signed-off-by on PR commits
+        if: github.event_name == 'pull_request'
+        run: python3 -B scripts/check_dco.py "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+
+      - name: Run offline unit tests
+        run: python3 -B -m unittest discover -s tests -v

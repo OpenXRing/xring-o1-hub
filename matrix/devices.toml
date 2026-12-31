@@ -1,0 +1,127 @@
+# OpenXRing 3 机型 x 5 OS 权威仓库注册表 (机器可读)
+# 状态枚举: "hardware-verified" | "host-verified" | "wip" | "reference"
+
+schema_version = 1
+soc = "xiaomi-xring-o1"
+
+[devices.dijun]
+marketing_name = "Xiaomi 15S Pro"
+form_factor = "phone"
+ram_variants_gb = [16]
+
+[devices.jinghu]
+marketing_name = "Xiaomi Pad 7 Ultra"
+form_factor = "tablet"
+ram_variants_gb = [12, 16]
+
+[devices.violin]
+marketing_name = "Xiaomi Pad 7S Pro"
+form_factor = "tablet"
+ram_variants_gb = [8, 12, 16]
+
+[[tracks]]
+id = "hmos-paeoniaos"
+os_family = "HMOS / OHOS"
+maintainers = ["Hi-Jiajun", "wfqefwqf"]
+devices = ["dijun", "jinghu", "violin"]
+status = "hardware-verified"
+repos = [
+  "https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-bsp",
+  "https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-kernel",
+]
+notes = "PaeoniaOS-Devices 为原旧组织名 UniOHOS-Devices 的现行公开上游；含三机型 overlay 与 firmware 框架。"
+
+[[tracks]]
+id = "xring-linux-common-seeds"
+os_family = "Linux / Shared Hardware"
+maintainers = ["Hi-Jiajun"]
+devices = ["dijun", "jinghu", "violin"]
+status = "hardware-verified"
+repos = [
+  "https://github.com/Hi-Jiajun/xiaomi-xring-o1-kernel-modules",
+  "https://github.com/Hi-Jiajun/xiaomi-xring-o1-user-drivers",
+  "https://github.com/Hi-Jiajun/xiaomi-dijun-devicetree",
+  "https://github.com/Hi-Jiajun/xiaomi-xring-o1-firmware",
+  "https://github.com/Hi-Jiajun/mt6639-wifi7-dijun",
+]
+notes = "与 HMOS 解耦的纯源码 Linux 6.18 硬件模块、DTS、零二进制固件校验工具与 MT6639 449 项单测档案。"
+
+[[tracks]]
+id = "ios27-native-dijun"
+os_family = "iOS 27 (Native)"
+maintainers = ["Lw5959"]
+devices = ["dijun"]
+status = "hardware-verified"
+disambiguation = "Lw5959/UniXNU-dijun (原生 iOS 27.0.1 / 24A446 单仓全栈工程，区别于 ayyy7128 的 macOS 27.3 同名仓)"
+repos = [
+  "https://github.com/Lw5959/UniXNU-dijun",
+]
+notes = "Batch 73 实机：boot_b 单槽 + 432 GiB APFS Data，实机跑通 120Hz LTPO/1Hz AOD、T800 5G/IMS、R82 ISP 60fps、VIP9000 NPU、VC9000 VPU、MT6639 Wi-Fi 7/BT、超声波 FOD 与 IDB v2。"
+
+[[tracks]]
+id = "macos-unixnu-xring"
+os_family = "macOS / iPadOS (UniXNU)"
+maintainers = ["liang1228", "ayyy7128"]
+devices = ["violin", "dijun", "jinghu"]
+status = "hardware-verified"
+disambiguation = "ayyy7128/UniXNU-dijun (macOS 27.3 Format 2 feeds.toml 体系，区别于 Lw5959 的原生 iOS 27 同名仓)"
+repos = [
+  "https://github.com/liang1228/UniXNU-violin",
+  "https://github.com/liang1228/UniXNU-xring-o1-common",
+  "https://github.com/liang1228/NativeMaliMetal",
+  "https://github.com/ayyy7128/UniXNU-dijun",
+  "https://github.com/ayyy7128/UniXNU-jinghu",
+  "https://github.com/liang1228/uefi-violin",
+]
+notes = "三机型统一锁定 UniXNU-xring-o1-common 与 NativeMaliMetal；覆盖 10 核真休眠、Touch ID、双摄 ISP、VC9000 4K 硬解与 209 项 QEMU 离线门禁。"
+
+[[tracks]]
+id = "uefi-mu-xringo1"
+os_family = "UEFI Bootloader"
+maintainers = ["ayyy7128", "ChaYeWuu"]
+devices = ["dijun", "jinghu", "violin"]
+status = "hardware-verified"
+repos = [
+  "https://github.com/ayyy7128/Mu-XringO1",
+]
+notes = "Project Silicium 三机型统一 ARM64 UEFI：8/12/16G 动态内存自适应、HyperOS 2/3/4 交集安全映射、OLED v4 多系统选单。"
+
+[[tracks]]
+id = "woa-o1-drivers"
+os_family = "Windows on ARM64"
+maintainers = ["ayyy7128", "ChaYeWuu"]
+devices = ["dijun", "jinghu", "violin"]
+status = "hardware-verified"
+repos = [
+  "https://github.com/ayyy7128/O1-WoA-Drivers",
+]
+notes = "三机型实机驱动栈：WDDM 2.5 PanVK v13 + Zink、WDI Wi-Fi 7、BTHX 蓝牙、Halo DSP WaveRT、USB-C DP Alt-Mode、SC8585 快充与 O1DriverUpdater。"
+
+[[tracks]]
+id = "linux-android-recovery"
+os_family = "Linux / Android / Recovery"
+maintainers = ["ayyy7128", "Lw5959", "ChaYeWuu"]
+devices = ["dijun", "jinghu"]
+status = "hardware-verified"
+repos = [
+  "https://github.com/ayyy7128/jinghu-linux",
+  "https://github.com/ayyy7128/dijun-linux-7.4",
+  "https://github.com/Lw5959/dijun_orangefox",
+  "https://github.com/Lw5959/dijun_skyward",
+  "https://github.com/ayyy7128/ghostlock-xringo1",
+]
+notes = "Arch Linux 6.18.21 + Panthor + MT6639 蓝牙修复、Linux 7.4 主线 + Rust Binder 实机点亮与 OrangeFox / Skyward Recovery。"
+
+[[tracks]]
+id = "community-references"
+os_family = "Community Reference"
+maintainers = ["Community"]
+devices = ["dijun", "jinghu", "violin"]
+status = "reference"
+repos = [
+  "https://github.com/Droid-VM/O1_Xhee2KVM",
+  "https://github.com/PECABOO/Droidspaces-Xring-O1",
+  "https://github.com/shu0011/dijun-kernel-ci",
+  "https://github.com/xiatian410/xringo1-twrp",
+]
+notes = "社区关联 KVM / 容器桌面 / 内核 CI / TWRP 外部参考索引（仅登记链接，不干涉原仓自治）。"
