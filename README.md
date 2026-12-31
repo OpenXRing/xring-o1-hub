@@ -39,3 +39,16 @@ python3 -B -m unittest discover -s tests -v
 - `scripts/check_dco.py`：校验提交记录均含 `Signed-off-by`（DCO）；
 - `scripts/check_agents_budget.py`：防止 `AGENTS.md` 膨胀超过 120 行，并确保未漏写安全与验证红线；
 - `scripts/validate_devices_toml.py`：校验 `matrix/devices.toml` 字段、枚举值与重复条目。
+
+### 外部仓库直接复用（Reusable Workflow）
+
+无需复制脚本，在任意仓库工作流中直接调用（`check_dco` / `check_no_blobs` / `check_agents_budget` 默认开启）：
+
+```yaml
+jobs:
+  shared-gates:
+    uses: OpenXRing/xring-o1-hub/.github/workflows/reusable-xring-gates.yml@main
+    with:
+      agents_path: AGENTS.md
+      max_agents_lines: 120
+```

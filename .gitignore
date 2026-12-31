@@ -1,0 +1,19 @@
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key
+
+# Python bytecode and OS metadata
+__pycache__/
+*.pyc
+.DS_Store
+
+# Proprietary firmware, disk images, and binary blobs
+*.bin
+*.img
+*.fw
+*.ta
+*.ipsw
+*.dmg
+*.sys

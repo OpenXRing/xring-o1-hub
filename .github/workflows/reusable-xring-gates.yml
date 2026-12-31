@@ -1,0 +1,90 @@
+name: Reusable OpenXRing Deterministic Gates
+
+on:
+  workflow_call:
+    inputs:
+      check_dco:
+        description: "Verify DCO Signed-off-by trailers on commits"
+        required: false
+        type: boolean
+        default: true
+      check_no_blobs:
+        description: "Scan repository for forbidden firmware blobs, binaries, and private keys"
+        required: false
+        type: boolean
+        default: true
+      check_agents_budget:
+        description: "Verify AGENTS.md line budget and mandatory redlines"
+        required: false
+        type: boolean
+        default: true
+      agents_path:
+        description: "Path to AGENTS.md relative to caller repository root"
+        required: false
+        type: string
+        default: "AGENTS.md"
+      max_agents_lines:
+        description: "Maximum allowed line count for AGENTS.md"
+        required: false
+        type: number
+        default: 120
+
+permissions:
+  contents: read
+
+jobs:
+  xring-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout caller repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch OpenXRing gate scripts into isolated runner temp directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          gates_dir="$(mktemp -d "${RUNNER_TEMP}/openxring-gates.XXXXXX")"
+          git clone --depth 1 --branch main https://github.com/OpenXRing/xring-o1-hub.git "${gates_dir}"
+          echo "OPENXRING_GATES_DIR=${gates_dir}" >> "${GITHUB_ENV}"
+
+      - name: Check zero proprietary blobs and secrets
+        if: ${{ inputs.check_no_blobs }}
+        shell: bash
+        run: python3 -B "${OPENXRING_GATES_DIR}/scripts/check_no_blobs.py" .
+
+      - name: Check AGENTS.md line budget and redlines
+        if: ${{ inputs.check_agents_budget }}
+        shell: bash
+        env:
+          AGENTS_PATH: ${{ inputs.agents_path }}
+          MAX_AGENTS_LINES: ${{ inputs.max_agents_lines }}
+        run: python3 -B "${OPENXRING_GATES_DIR}/scripts/check_agents_budget.py" "${AGENTS_PATH}" --max-lines "${MAX_AGENTS_LINES}"
+
+      - name: Verify DCO Signed-off-by trailers
+        if: ${{ inputs.check_dco }}
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT_NAME}" = "pull_request" ] && [ -n "${PR_BASE}" ] && [ -n "${PR_HEAD}" ]; then
+            rev_range="${PR_BASE}..${PR_HEAD}"
+          elif [ "${EVENT_NAME}" = "push" ] && [ -n "${PUSH_BEFORE}" ] && [ "${PUSH_BEFORE}" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            rev_range="${PUSH_BEFORE}..${PUSH_AFTER}"
+          elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            rev_range="HEAD~1..HEAD"
+          else
+            rev_range="HEAD"
+          fi
+          python3 -B "${OPENXRING_GATES_DIR}/scripts/check_dco.py" "${rev_range}"

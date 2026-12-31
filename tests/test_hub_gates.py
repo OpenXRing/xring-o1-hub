@@ -84,6 +84,24 @@ repos = ["https://github.com/org2/UniXNU-dijun"]
             subprocess.run(["git", "commit", "-q", "-m", "feat: unsigned"], cwd=td, check=True)
             self.assertEqual(check_dco.check_git_range("HEAD~1..HEAD", cwd=td).__len__(), 1)
 
+    def test_reusable_workflow_and_governance_files_present(self) -> None:
+        wf = (ROOT / ".github" / "workflows" / "reusable-xring-gates.yml").read_text(encoding="utf-8")
+        for token in (
+            "workflow_call:",
+            "check_dco:",
+            "check_no_blobs:",
+            "check_agents_budget:",
+            "agents_path:",
+            "max_agents_lines:",
+            "RUNNER_TEMP",
+        ):
+            self.assertIn(token, wf)
+        self.assertEqual((ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8").strip(), "* @OpenXRing/maintainers")
+        self.assertTrue((ROOT / ".gitignore").is_file())
+        license_lines = (ROOT / "LICENSE").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(license_lines), 201)
+        self.assertIn("Apache License", license_lines[0])
+
 
 if __name__ == "__main__":
     unittest.main()
