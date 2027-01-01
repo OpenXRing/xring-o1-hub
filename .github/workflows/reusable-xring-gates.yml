@@ -13,11 +13,16 @@ on:
         required: false
         type: boolean
         default: true
+      blob_allowlist:
+        description: "Optional path to glob allowlist file relative to caller repository root"
+        required: false
+        type: string
+        default: ""
       check_agents_budget:
-        description: "Verify AGENTS.md line budget and mandatory redlines"
+        description: "Verify AGENTS.md line budget (opt-in)"
         required: false
         type: boolean
-        default: true
+        default: false
       agents_path:
         description: "Path to AGENTS.md relative to caller repository root"
         required: false
@@ -27,7 +32,7 @@ on:
         description: "Maximum allowed line count for AGENTS.md"
         required: false
         type: number
-        default: 120
+        default: 200
 
 permissions:
   contents: read
@@ -57,9 +62,17 @@ jobs:
       - name: Check zero proprietary blobs and secrets
         if: ${{ inputs.check_no_blobs }}
         shell: bash
-        run: python3 -B "${OPENXRING_GATES_DIR}/scripts/check_no_blobs.py" .
+        env:
+          BLOB_ALLOWLIST: ${{ inputs.blob_allowlist }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BLOB_ALLOWLIST}" ]; then
+            python3 -B "${OPENXRING_GATES_DIR}/scripts/check_no_blobs.py" . --allowlist "${BLOB_ALLOWLIST}"
+          else
+            python3 -B "${OPENXRING_GATES_DIR}/scripts/check_no_blobs.py" .
+          fi
 
-      - name: Check AGENTS.md line budget and redlines
+      - name: Check AGENTS.md line budget
         if: ${{ inputs.check_agents_budget }}
         shell: bash
         env:

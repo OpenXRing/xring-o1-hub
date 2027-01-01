@@ -17,12 +17,14 @@
 
 ## 同名仓库消歧提醒
 
-社区中目前存在两座同名为 `UniXNU-dijun` 的独立仓库，请按目标系统精确区分：
+社区中目前存在两对同名独立仓库，请按目标系统与维护者精确区分：
 
 | 仓库 | 目标系统 | 架构形态 | 维护者 |
 | :--- | :--- | :--- | :--- |
 | [`Lw5959/UniXNU-dijun`](https://github.com/Lw5959/UniXNU-dijun) | **原生 iOS 27.0.1 (`24A446`)** | 单仓全栈自研（`O1Pkg` + XNU + 14 套内核驱动 + `IDB v2`） | `Lw5959` |
 | [`ayyy7128/UniXNU-dijun`](https://github.com/ayyy7128/UniXNU-dijun) | **macOS 27.3** | UniXNU Format 2 + `feeds.toml`（共锁 `xring-o1-common` / `NativeMaliMetal`） | `ayyy7128` |
+| [`liang1228/UniXNU-violin`](https://github.com/liang1228/UniXNU-violin) | **macOS / iPadOS (UniXNU)** | 独立 `violin` 适配仓（共锁 `xring-o1-common` / `NativeMaliMetal`） | `liang1228` |
+| [`ayyy7128/UniXNU-violin`](https://github.com/ayyy7128/UniXNU-violin) | **macOS / iPadOS (UniXNU)** | 独立 `violin` 适配仓（`BSD-2-Clause-Patent`） | `ayyy7128` |
 
 ## 轻量确定性门禁工具箱（零第三方依赖，纯 Python 3.11+）
 
@@ -30,25 +32,27 @@
 
 ```sh
 python3 -B scripts/validate_devices_toml.py matrix/devices.toml
-python3 -B scripts/check_agents_budget.py AGENTS.md --max-lines 120
+python3 -B scripts/check_agents_budget.py AGENTS.md --max-lines 200 --require-redlines
 python3 -B scripts/check_no_blobs.py .
 python3 -B -m unittest discover -s tests -v
 ```
 
-- `scripts/check_no_blobs.py`：拦截闭源固件、IPSW / `.sys` / `.ta` / `reefs.bin` / 私钥与非法大二进制；
+- `scripts/check_no_blobs.py`：拦截闭源固件、IPSW / `.sys` / `.ta` / `reefs.bin` / 私钥与非法大二进制，支持可选 `--allowlist`（或仓根 `.xring-blobs-allowlist`）放行合法测试夹具（私钥扫描始终执行）；
 - `scripts/check_dco.py`：校验提交记录均含 `Signed-off-by`（DCO）；
-- `scripts/check_agents_budget.py`：防止 `AGENTS.md` 膨胀超过 120 行，并确保未漏写安全与验证红线；
-- `scripts/validate_devices_toml.py`：校验 `matrix/devices.toml` 字段、枚举值与重复条目。
+- `scripts/check_agents_budget.py`：检查 `AGENTS.md` 行数预算（默认 `200` 行，支持可选 `--require-redlines` 与 `--warn-only`）；
+- `scripts/validate_devices_toml.py`：校验 `matrix/devices.toml` 字段、枚举值、`repo_licenses` 与重复仓名消歧。
 
 ### 外部仓库直接复用（Reusable Workflow）
 
-无需复制脚本，在任意仓库工作流中直接调用（`check_dco` / `check_no_blobs` / `check_agents_budget` 默认开启）：
+无需复制脚本，在任意仓库工作流中直接调用。默认开启 `check_dco` 与 `check_no_blobs`，**`check_agents_budget` 默认关闭，仅按需开启**：
 
 ```yaml
 jobs:
   shared-gates:
     uses: OpenXRing/xring-o1-hub/.github/workflows/reusable-xring-gates.yml@main
     with:
+      check_agents_budget: false
       agents_path: AGENTS.md
-      max_agents_lines: 120
+      max_agents_lines: 200
+      blob_allowlist: ""
 ```

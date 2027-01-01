@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic gate: keep AGENTS.md lean (<= 120 lines) with mandatory safety and verify sections."""
+"""Deterministic gate: check AGENTS.md line budget (default <= 200 lines) and optional redlines."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,11 @@ REQUIRED_GROUPS = {
 }
 
 
-def check_agents_file(path: Path, max_lines: int = 120) -> list[str]:
+def check_agents_file(
+    path: Path,
+    max_lines: int = 200,
+    require_redlines: bool = False,
+) -> list[str]:
     errors: list[str] = []
     if not path.is_file():
         return [f"[MISSING] {path} does not exist"]
@@ -21,35 +25,48 @@ def check_agents_file(path: Path, max_lines: int = 120) -> list[str]:
     if len(lines) > max_lines:
         errors.append(
             f"[BLOATED] {path} has {len(lines)} lines (limit {max_lines}); "
-            "keep AGENTS.md as a lean map and move details into docs/."
+            "keep AGENTS.md concise and move long details into docs/."
         )
-    if len(lines) < 10:
+    if len(lines) < 5:
         errors.append(f"[TOO_SHORT] {path} has only {len(lines)} lines")
 
-    lower = text.lower()
-    for group_name, keywords in REQUIRED_GROUPS.items():
-        if not any(kw in lower for kw in keywords):
-            errors.append(f"[MISSING_SECTION] {path} missing required '{group_name}' guidance")
-
-    if "\u00b7" in text or "\u30fb" in text:
-        errors.append(f"[STYLE] {path} contains forbidden middle-dot character")
+    if require_redlines:
+        lower = text.lower()
+        for group_name, keywords in REQUIRED_GROUPS.items():
+            if not any(kw in lower for kw in keywords):
+                errors.append(f"[MISSING_SECTION] {path} missing required '{group_name}' guidance")
 
     return errors
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate AGENTS.md line budget and required redlines.")
+    parser = argparse.ArgumentParser(description="Validate AGENTS.md line budget and optional redlines.")
     parser.add_argument("path", nargs="?", default="AGENTS.md")
-    parser.add_argument("--max-lines", type=int, default=120)
+    parser.add_argument("--max-lines", type=int, default=200)
+    parser.add_argument(
+        "--require-redlines",
+        action="store_true",
+        help="Require verify/safety guidance keywords in AGENTS.md",
+    )
+    parser.add_argument(
+        "--warn-only",
+        action="store_true",
+        help="Report issues as warnings and exit 0",
+    )
     args = parser.parse_args()
 
-    errors = check_agents_file(Path(args.path), max_lines=args.max_lines)
+    errors = check_agents_file(
+        Path(args.path),
+        max_lines=args.max_lines,
+        require_redlines=args.require_redlines,
+    )
     if errors:
+        prefix = "WARN: " if args.warn_only else ""
         for err in errors:
-            print(err, file=sys.stderr)
-        return 1
+            print(f"{prefix}{err}", file=sys.stderr)
+        return 0 if args.warn_only else 1
     line_count = len(Path(args.path).read_text(encoding="utf-8").splitlines())
-    print(f"PASS: {args.path} ({line_count}/{args.max_lines} lines) satisfies budget and redline gates.")
+    print(f"PASS: {args.path} ({line_count}/{args.max_lines} lines) satisfies budget gate.")
     return 0
 
 

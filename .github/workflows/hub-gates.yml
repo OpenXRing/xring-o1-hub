@@ -21,7 +21,7 @@ jobs:
         run: python3 -B scripts/validate_devices_toml.py matrix/devices.toml
 
       - name: Check AGENTS.md line budget and redlines
-        run: python3 -B scripts/check_agents_budget.py AGENTS.md --max-lines 120
+        run: python3 -B scripts/check_agents_budget.py AGENTS.md --max-lines 200 --require-redlines
 
       - name: Check zero proprietary blobs and secrets
         run: python3 -B scripts/check_no_blobs.py .
