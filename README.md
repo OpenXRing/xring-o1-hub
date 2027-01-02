@@ -14,7 +14,6 @@
 - **机器可读设备与仓库注册表（供 AI 与脚本直读）**：[`matrix/devices.toml`](matrix/devices.toml)
 - **4 列异步看板认领流程**：[`board/README.md`](board/README.md)
 - **跨 OS 硬件真相库**：[`OpenXRing/xring-o1-docs`](https://github.com/OpenXRing/xring-o1-docs)
-- **实时协同 MCP 服务端（Cloudflare Workers + D1/FTS5）**：[`OpenXRing/xring-o1-mcp`](https://github.com/OpenXRing/xring-o1-mcp)（在任意 AI 客户端实时拉取跨轨进展、检索硬件坑点与推送播报）
 
 ## 同名仓库消歧提醒
 
